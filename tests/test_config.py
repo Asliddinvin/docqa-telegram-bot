@@ -31,3 +31,14 @@ def test_missing_token_is_a_clear_error():
 def test_bad_llm_value():
     with pytest.raises(ValueError, match="DOCQA_LLM"):
         Settings.from_env({"TELEGRAM_BOT_TOKEN": "t", "DOCQA_LLM": "gpt"})
+
+
+def test_allowed_user_ids_parsing():
+    env = {"TELEGRAM_BOT_TOKEN": "t", "ALLOWED_USER_IDS": "111, 222 333"}
+    assert Settings.from_env(env).allowed_user_ids == frozenset({111, 222, 333})
+    assert Settings.from_env({"TELEGRAM_BOT_TOKEN": "t"}).allowed_user_ids == frozenset()
+
+
+def test_bad_user_id_is_a_clear_error():
+    with pytest.raises(ValueError, match="ALLOWED_USER_IDS"):
+        Settings.from_env({"TELEGRAM_BOT_TOKEN": "t", "ALLOWED_USER_IDS": "111,abc"})
