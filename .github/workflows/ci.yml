@@ -24,3 +24,14 @@ jobs:
           ruff format --check .
       - name: Test
         run: pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t docqa-telegram-bot .
+      - name: Smoke test
+        run: |
+          docker run --rm docqa-telegram-bot python -c "import docqa, docqa_bot, telegram, fastembed, anthropic, pypdf"
+          docker run --rm docqa-telegram-bot sh -c 'docqa-bot; test $? -ne 0' 2>&1 | grep -q TELEGRAM_BOT_TOKEN
