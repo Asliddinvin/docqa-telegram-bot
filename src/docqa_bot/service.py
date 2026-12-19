@@ -50,3 +50,29 @@ def format_answer(answer: Answer) -> str:
         lines.append("Sources:")
         lines.extend(f"[{i}] {name}" for i, name in enumerate(sources, start=1))
     return "\n".join(lines)
+
+
+TELEGRAM_LIMIT = 4096
+
+
+def split_message(text: str, limit: int = TELEGRAM_LIMIT) -> list[str]:
+    """Split ``text`` into pieces Telegram accepts, breaking at paragraphs, then lines,
+    then spaces, and only cutting a word when nothing else fits."""
+    if limit < 1:
+        raise ValueError("limit must be positive")
+    pieces: list[str] = []
+    rest = text.strip()
+    while len(rest) > limit:
+        window = rest[: limit + 1]
+        cut = -1
+        for sep in ("\n\n", "\n", " "):
+            cut = window.rfind(sep)
+            if cut > 0:
+                break
+        if cut <= 0:
+            cut = limit
+        pieces.append(rest[:cut].rstrip())
+        rest = rest[cut:].lstrip()
+    if rest:
+        pieces.append(rest)
+    return pieces

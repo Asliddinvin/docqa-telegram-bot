@@ -1,7 +1,7 @@
 from docqa.pipeline import Answer
 from docqa.store import Hit
 
-from docqa_bot.service import format_answer
+from docqa_bot.service import format_answer, split_message
 
 
 def test_service_finds_the_right_document(service):
@@ -31,3 +31,27 @@ def test_format_answer_without_text_or_hits():
     assert format_answer(Answer(text="  ", hits=[])) == (
         "I could not find an answer in the documents."
     )
+
+
+def test_short_message_is_one_piece():
+    assert split_message("Hello") == ["Hello"]
+
+
+def test_split_prefers_paragraph_breaks():
+    text = "a" * 30 + "\n\n" + "b" * 30
+    assert split_message(text, limit=40) == ["a" * 30, "b" * 30]
+
+
+def test_split_falls_back_to_spaces_then_hard_cut():
+    words = "word " * 20
+    pieces = split_message(words, limit=12)
+    assert all(len(p) <= 12 for p in pieces)
+    assert " ".join(pieces).split() == words.split()
+    assert split_message("x" * 25, limit=10) == ["x" * 10, "x" * 10, "x" * 5]
+
+
+def test_split_respects_telegram_limit():
+    text = "\n".join(f"line {i} " + "z" * 90 for i in range(200))
+    pieces = split_message(text)
+    assert len(pieces) > 1
+    assert all(len(p) <= 4096 for p in pieces)

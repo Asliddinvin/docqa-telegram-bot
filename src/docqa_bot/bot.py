@@ -8,7 +8,7 @@ import logging
 from telegram import Update
 from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandler, filters
 
-from .service import QAService, format_answer
+from .service import QAService, format_answer, split_message
 
 log = logging.getLogger(__name__)
 
@@ -44,7 +44,8 @@ async def answer_question(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         log.exception("Failed to answer %r", question)
         await message.reply_text("Sorry, something went wrong while answering. Try again later.")
         return
-    await message.reply_text(format_answer(answer))
+    for piece in split_message(format_answer(answer)):
+        await message.reply_text(piece)
 
 
 def build_application(token: str, service: QAService) -> Application:
