@@ -8,13 +8,13 @@ import logging
 from telegram import Update
 from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandler, filters
 
-from .service import QAService, format_answer, split_message
+from .service import QAService, format_answer, format_stats, split_message
 
 log = logging.getLogger(__name__)
 
 WELCOME = (
     "Hi! Ask me a question about the documents I have indexed, "
-    "and I will answer with the files I used.\n\n"
+    "and I will answer with the files I used. Send /stats to see which files I know.\n\n"
     "Salom! Hujjatlar bo'yicha savol bering, men manbalari bilan javob beraman."
 )
 NOT_ALLOWED = (
@@ -46,6 +46,14 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.effective_message.reply_text(WELCOME)
 
 
+async def stats(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not await _allowed(update, context):
+        return
+    chunks, sources = await asyncio.to_thread(_service(context).stats)
+    for piece in split_message(format_stats(chunks, sources)):
+        await update.effective_message.reply_text(piece)
+
+
 async def answer_question(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     message = update.effective_message
     question = (message.text or "").strip()
@@ -75,5 +83,6 @@ def build_application(
     app.bot_data["service"] = service
     app.bot_data["allowed_user_ids"] = allowed_user_ids
     app.add_handler(CommandHandler(["start", "help"], start))
+    app.add_handler(CommandHandler("stats", stats))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, answer_question))
     return app

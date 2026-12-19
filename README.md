@@ -40,7 +40,7 @@ ant auth login        # or: export ANTHROPIC_API_KEY=...
 docqa-bot
 ```
 
-Message the bot in Telegram and ask a question.
+Message the bot in Telegram and ask a question. `/stats` lists the indexed files.
 
 ### Without an API key or model download
 

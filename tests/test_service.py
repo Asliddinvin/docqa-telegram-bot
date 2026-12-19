@@ -1,7 +1,7 @@
 from docqa.pipeline import Answer
 from docqa.store import Hit
 
-from docqa_bot.service import format_answer, split_message
+from docqa_bot.service import format_answer, format_stats, split_message
 
 
 def test_service_finds_the_right_document(service):
@@ -55,3 +55,23 @@ def test_split_respects_telegram_limit():
     pieces = split_message(text)
     assert len(pieces) > 1
     assert all(len(p) <= 4096 for p in pieces)
+
+
+def test_stats_lists_indexed_files(service):
+    chunks, sources = service.stats()
+    assert chunks >= 2
+    assert [s.rsplit("/", 1)[-1] for s in sources] == ["office-hours.md", "parking.md"]
+
+
+def test_format_stats_caps_long_lists():
+    text = format_stats(50, [f"/d/file{i}.md" for i in range(5)], max_files=3)
+    assert text.splitlines() == [
+        "Indexed files: 5",
+        "Chunks: 50",
+        "",
+        "- file0.md",
+        "- file1.md",
+        "- file2.md",
+        "...and 2 more",
+    ]
+    assert format_stats(0, []) == "No documents are indexed yet."

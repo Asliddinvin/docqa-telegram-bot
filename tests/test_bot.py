@@ -10,6 +10,7 @@ from docqa_bot.bot import (
     answer_question,
     build_application,
     start,
+    stats,
 )
 
 
@@ -56,7 +57,7 @@ def test_errors_get_a_friendly_reply(service, monkeypatch):
 def test_build_application_registers_handlers(service):
     app = build_application("123:ABC", service)
     assert app.bot_data["service"] is service
-    assert len(app.handlers[0]) == 2
+    assert len(app.handlers[0]) == 3
 
 
 def test_long_answer_is_sent_in_pieces(service, monkeypatch):
@@ -85,3 +86,11 @@ def test_start_is_also_restricted(service):
     update = make_update("/start", user_id=999)
     run(start(update, make_context(service, allowed_user_ids=frozenset({111}))))
     assert "private" in update.effective_message.reply_text.await_args.args[0]
+
+
+def test_stats_command_lists_files(service):
+    update = make_update("/stats")
+    run(stats(update, make_context(service)))
+    reply = update.effective_message.reply_text.await_args.args[0]
+    assert "Indexed files: 2" in reply
+    assert "- parking.md" in reply
