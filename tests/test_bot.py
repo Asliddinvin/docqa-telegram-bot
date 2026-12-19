@@ -57,7 +57,7 @@ def test_errors_get_a_friendly_reply(service, monkeypatch):
 def test_build_application_registers_handlers(service):
     app = build_application("123:ABC", service)
     assert app.bot_data["service"] is service
-    assert len(app.handlers[0]) == 3
+    assert len(app.handlers[0]) == 4
 
 
 def test_long_answer_is_sent_in_pieces(service, monkeypatch):

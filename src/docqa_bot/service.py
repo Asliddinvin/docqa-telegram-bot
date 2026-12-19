@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import threading
 from pathlib import Path
 
 from docqa.embeddings import Embedder, get_embedder
 from docqa.llm import Answerer, get_answerer
-from docqa.pipeline import Answer, ask
+from docqa.pipeline import Answer, IngestReport, ask, ingest
 from docqa.store import VectorStore
 
 
@@ -20,6 +21,8 @@ class QAService:
         self.embedder = embedder
         self.answerer = answerer
         self.top_k = top_k
+        # Questions run in worker threads while an upload may be indexing.
+        self._lock = threading.Lock()
 
     @classmethod
     def open(cls, index: Path, embedder: str, llm: str, top_k: int = 4) -> QAService:
@@ -28,14 +31,22 @@ class QAService:
         return cls(store, emb, get_answerer(llm), top_k=top_k)
 
     def is_empty(self) -> bool:
-        return self.store.count() == 0
+        with self._lock:
+            return self.store.count() == 0
 
     def stats(self) -> tuple[int, list[str]]:
         """Number of indexed chunks and the sorted list of indexed files."""
-        return self.store.count(), self.store.sources()
+        with self._lock:
+            return self.store.count(), self.store.sources()
 
     def ask(self, question: str) -> Answer:
-        return ask(question, self.store, self.embedder, self.answerer, top_k=self.top_k)
+        with self._lock:
+            return ask(question, self.store, self.embedder, self.answerer, top_k=self.top_k)
+
+    def add_file(self, path: Path) -> IngestReport:
+        """Index one file, replacing any earlier version of it."""
+        with self._lock:
+            return ingest(path, self.store, self.embedder, force=True)
 
     def close(self) -> None:
         self.store.close()

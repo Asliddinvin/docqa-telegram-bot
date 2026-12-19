@@ -39,3 +39,17 @@ def make_update(text: str, user_id: int = 1):
 
 def make_context(service, **bot_data):
     return SimpleNamespace(application=SimpleNamespace(bot_data={"service": service, **bot_data}))
+
+
+def make_document_update(file_name: str, content: bytes, user_id: int = 1, size=None):
+    async def download_to_drive(path):
+        path.write_bytes(content)
+
+    telegram_file = SimpleNamespace(download_to_drive=AsyncMock(side_effect=download_to_drive))
+    document = SimpleNamespace(
+        file_name=file_name, file_id="file-1", file_size=size or len(content)
+    )
+    message = SimpleNamespace(text=None, document=document, reply_text=AsyncMock())
+    update = SimpleNamespace(effective_message=message, effective_user=SimpleNamespace(id=user_id))
+    bot = SimpleNamespace(get_file=AsyncMock(return_value=telegram_file))
+    return update, bot

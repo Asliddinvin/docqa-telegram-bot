@@ -15,6 +15,8 @@ class Settings:
     llm: str = "claude"
     top_k: int = 4
     allowed_user_ids: frozenset[int] = frozenset()
+    admin_user_ids: frozenset[int] = frozenset()
+    docs_dir: Path = Path("documents")
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> Settings:
@@ -32,6 +34,8 @@ class Settings:
             llm=llm,
             top_k=int(env.get("DOCQA_TOP_K", "4")),
             allowed_user_ids=parse_ids(env.get("ALLOWED_USER_IDS", ""), "ALLOWED_USER_IDS"),
+            admin_user_ids=parse_ids(env.get("ADMIN_USER_IDS", ""), "ADMIN_USER_IDS"),
+            docs_dir=Path(env.get("DOCQA_DOCS_DIR", "documents")),
         )
 
 
