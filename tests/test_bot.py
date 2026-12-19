@@ -1,6 +1,7 @@
 import asyncio
 
 from conftest import make_context, make_update
+from docqa.pipeline import Answer
 
 from docqa_bot.bot import EMPTY_INDEX, WELCOME, answer_question, build_application, start
 
@@ -49,3 +50,12 @@ def test_build_application_registers_handlers(service):
     app = build_application("123:ABC", service)
     assert app.bot_data["service"] is service
     assert len(app.handlers[0]) == 2
+
+
+def test_long_answer_is_sent_in_pieces(service, monkeypatch):
+    monkeypatch.setattr(service, "ask", lambda q: Answer(text="para. " * 1500, hits=[]))
+    update = make_update("Tell me everything")
+    run(answer_question(update, make_context(service)))
+    calls = update.effective_message.reply_text.await_args_list
+    assert len(calls) > 1
+    assert all(len(c.args[0]) <= 4096 for c in calls)
