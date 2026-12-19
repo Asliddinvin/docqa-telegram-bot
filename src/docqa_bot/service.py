@@ -30,6 +30,10 @@ class QAService:
     def is_empty(self) -> bool:
         return self.store.count() == 0
 
+    def stats(self) -> tuple[int, list[str]]:
+        """Number of indexed chunks and the sorted list of indexed files."""
+        return self.store.count(), self.store.sources()
+
     def ask(self, question: str) -> Answer:
         return ask(question, self.store, self.embedder, self.answerer, top_k=self.top_k)
 
@@ -49,6 +53,16 @@ def format_answer(answer: Answer) -> str:
         lines.append("")
         lines.append("Sources:")
         lines.extend(f"[{i}] {name}" for i, name in enumerate(sources, start=1))
+    return "\n".join(lines)
+
+
+def format_stats(chunks: int, sources: list[str], max_files: int = 30) -> str:
+    if not sources:
+        return "No documents are indexed yet."
+    lines = [f"Indexed files: {len(sources)}", f"Chunks: {chunks}", ""]
+    lines.extend(f"- {Path(source).name}" for source in sources[:max_files])
+    if len(sources) > max_files:
+        lines.append(f"...and {len(sources) - max_files} more")
     return "\n".join(lines)
 
 
