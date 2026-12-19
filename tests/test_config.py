@@ -42,3 +42,10 @@ def test_allowed_user_ids_parsing():
 def test_bad_user_id_is_a_clear_error():
     with pytest.raises(ValueError, match="ALLOWED_USER_IDS"):
         Settings.from_env({"TELEGRAM_BOT_TOKEN": "t", "ALLOWED_USER_IDS": "111,abc"})
+
+
+def test_admin_ids_and_docs_dir():
+    env = {"TELEGRAM_BOT_TOKEN": "t", "ADMIN_USER_IDS": "7", "DOCQA_DOCS_DIR": "/srv/docs"}
+    s = Settings.from_env(env)
+    assert s.admin_user_ids == frozenset({7})
+    assert s.docs_dir == Path("/srv/docs")

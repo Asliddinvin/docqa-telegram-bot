@@ -16,7 +16,13 @@ def main() -> None:
     settings = Settings.from_env()
     service = QAService.open(settings.index, settings.embedder, settings.llm, settings.top_k)
     try:
-        build_application(settings.token, service, settings.allowed_user_ids).run_polling()
+        build_application(
+            settings.token,
+            service,
+            allowed_user_ids=settings.allowed_user_ids,
+            admin_user_ids=settings.admin_user_ids,
+            docs_dir=settings.docs_dir,
+        ).run_polling()
     finally:
         service.close()
 

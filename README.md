@@ -61,12 +61,21 @@ The bot then replies with the most relevant passages instead of a written answer
 | `DOCQA_EMBEDDER` | `fastembed` | `fastembed` or `hashing`; must match the index |
 | `DOCQA_LLM` | `claude` | `claude` or `none` (extractive answers) |
 | `DOCQA_TOP_K` | `4` | Passages passed to the answerer |
+| `ADMIN_USER_IDS` | empty | Telegram user ids that may add documents by sending files |
+| `DOCQA_DOCS_DIR` | `documents` | Where files sent by admins are saved |
 | `ALLOWED_USER_IDS` | empty | Comma separated Telegram user ids; when set, only they can use the bot |
 
 ## Keeping the bot private
 
 Set `ALLOWED_USER_IDS=11111111,22222222` to let only those people ask questions. Anyone
 else gets a short reply with their own Telegram id, which they can send you to be added.
+
+## Adding documents from Telegram
+
+People listed in `ADMIN_USER_IDS` can send the bot a `.txt`, `.md`, `.rst`, `.docx` or
+`.pdf` file (PDF needs docqa's `pdf` extra). The bot saves it to `DOCQA_DOCS_DIR` and
+indexes it at once; sending a file with the same name again replaces the old version.
+Telegram lets bots download files up to 20 MB.
 
 ## Development
 
