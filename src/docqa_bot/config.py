@@ -14,6 +14,7 @@ class Settings:
     embedder: str = "fastembed"
     llm: str = "claude"
     top_k: int = 4
+    allowed_user_ids: frozenset[int] = frozenset()
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> Settings:
@@ -30,4 +31,16 @@ class Settings:
             embedder=env.get("DOCQA_EMBEDDER", "fastembed"),
             llm=llm,
             top_k=int(env.get("DOCQA_TOP_K", "4")),
+            allowed_user_ids=parse_ids(env.get("ALLOWED_USER_IDS", ""), "ALLOWED_USER_IDS"),
         )
+
+
+def parse_ids(value: str, name: str) -> frozenset[int]:
+    """Parse a comma or space separated list of Telegram user ids."""
+    ids = set()
+    for part in value.replace(",", " ").split():
+        try:
+            ids.add(int(part))
+        except ValueError:
+            raise ValueError(f"{name} must be numeric Telegram user ids, got {part!r}.") from None
+    return frozenset(ids)

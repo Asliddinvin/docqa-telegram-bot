@@ -61,6 +61,12 @@ The bot then replies with the most relevant passages instead of a written answer
 | `DOCQA_EMBEDDER` | `fastembed` | `fastembed` or `hashing`; must match the index |
 | `DOCQA_LLM` | `claude` | `claude` or `none` (extractive answers) |
 | `DOCQA_TOP_K` | `4` | Passages passed to the answerer |
+| `ALLOWED_USER_IDS` | empty | Comma separated Telegram user ids; when set, only they can use the bot |
+
+## Keeping the bot private
+
+Set `ALLOWED_USER_IDS=11111111,22222222` to let only those people ask questions. Anyone
+else gets a short reply with their own Telegram id, which they can send you to be added.
 
 ## Development
 
