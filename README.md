@@ -1,5 +1,7 @@
 # docqa-telegram-bot
 
+[![CI](https://github.com/Asliddinvin/docqa-telegram-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/Asliddinvin/docqa-telegram-bot/actions/workflows/ci.yml)
+
 A Telegram bot that answers questions about your own documents. It sits on top of
 [docqa](https://github.com/Asliddinvin/rag-doc-qa): documents are searched in a local
 Qdrant index, and Claude writes the answer from the passages it found, with the source
@@ -69,7 +71,8 @@ ruff check . && ruff format --check .
 ```
 
 The tests use docqa's offline hashing embedder, an in-memory Qdrant and fake Telegram
-updates, so they need no token, network or API key.
+updates, so they need no token, network or API key. GitHub Actions runs the same checks on
+Python 3.10, 3.12 and 3.13 for every push and pull request.
 
 ## Project layout
 
