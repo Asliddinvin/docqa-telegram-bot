@@ -52,6 +52,22 @@ DOCQA_EMBEDDER=hashing DOCQA_LLM=none docqa-bot
 
 The bot then replies with the most relevant passages instead of a written answer.
 
+## Running with Docker
+
+```bash
+cp .env.example .env      # fill in TELEGRAM_BOT_TOKEN and ANTHROPIC_API_KEY
+docker compose up -d --build
+```
+
+The index and saved documents live in the `bot-data` volume under `/data`. To index a
+folder from your machine, mount it and run docqa in the same image:
+
+```bash
+docker compose run --rm -v "$PWD/docs:/docs:ro" bot docqa --index /data/index ingest /docs
+```
+
+Admins can also send files to the bot directly (see below).
+
 ## Settings
 
 | Variable | Default | Meaning |
