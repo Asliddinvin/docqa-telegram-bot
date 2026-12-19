@@ -1,0 +1,51 @@
+import asyncio
+
+from conftest import make_context, make_update
+
+from docqa_bot.bot import EMPTY_INDEX, WELCOME, answer_question, build_application, start
+
+
+def run(coro):
+    return asyncio.run(coro)
+
+
+def test_start_sends_welcome(service):
+    update = make_update("/start")
+    run(start(update, make_context(service)))
+    update.effective_message.reply_text.assert_awaited_once_with(WELCOME)
+
+
+def test_question_gets_answer_with_sources(service):
+    update = make_update("Where do visitors park?")
+    run(answer_question(update, make_context(service)))
+    reply = update.effective_message.reply_text.await_args.args[0]
+    assert "two hours" in reply
+    assert "[1] parking.md" in reply
+
+
+def test_empty_index_is_explained(empty_service):
+    update = make_update("Anything?")
+    run(answer_question(update, make_context(empty_service)))
+    update.effective_message.reply_text.assert_awaited_once_with(EMPTY_INDEX)
+
+
+def test_blank_message_is_ignored(service):
+    update = make_update("   ")
+    run(answer_question(update, make_context(service)))
+    update.effective_message.reply_text.assert_not_awaited()
+
+
+def test_errors_get_a_friendly_reply(service, monkeypatch):
+    def boom(question):
+        raise RuntimeError("network down")
+
+    monkeypatch.setattr(service, "ask", boom)
+    update = make_update("Where do visitors park?")
+    run(answer_question(update, make_context(service)))
+    assert "went wrong" in update.effective_message.reply_text.await_args.args[0]
+
+
+def test_build_application_registers_handlers(service):
+    app = build_application("123:ABC", service)
+    assert app.bot_data["service"] is service
+    assert len(app.handlers[0]) == 2

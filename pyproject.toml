@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "docqa-telegram-bot"
+version = "0.1.0"
+description = "A Telegram bot that answers questions about your documents with docqa (Qdrant + Claude)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Asliddin Mehriddinov" }]
+dependencies = [
+    "docqa @ git+https://github.com/Asliddinvin/rag-doc-qa.git",
+    "python-telegram-bot>=21,<23",
+]
+
+[project.optional-dependencies]
+claude = ["anthropic>=0.40"]
+embed = ["fastembed>=0.4"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+docqa-bot = "docqa_bot.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

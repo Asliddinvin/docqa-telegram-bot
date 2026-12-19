@@ -1,0 +1,33 @@
+from pathlib import Path
+
+import pytest
+
+from docqa_bot.config import Settings
+
+
+def test_defaults():
+    s = Settings.from_env({"TELEGRAM_BOT_TOKEN": "123:ABC"})
+    assert s == Settings(token="123:ABC", index=Path(".docqa"), embedder="fastembed", llm="claude")
+
+
+def test_overrides():
+    s = Settings.from_env(
+        {
+            "TELEGRAM_BOT_TOKEN": "t",
+            "DOCQA_INDEX": "/data/idx",
+            "DOCQA_EMBEDDER": "hashing",
+            "DOCQA_LLM": "none",
+            "DOCQA_TOP_K": "6",
+        }
+    )
+    assert (s.index, s.embedder, s.llm, s.top_k) == (Path("/data/idx"), "hashing", "none", 6)
+
+
+def test_missing_token_is_a_clear_error():
+    with pytest.raises(ValueError, match="TELEGRAM_BOT_TOKEN"):
+        Settings.from_env({})
+
+
+def test_bad_llm_value():
+    with pytest.raises(ValueError, match="DOCQA_LLM"):
+        Settings.from_env({"TELEGRAM_BOT_TOKEN": "t", "DOCQA_LLM": "gpt"})

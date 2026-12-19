@@ -1,0 +1,87 @@
+# docqa-telegram-bot
+
+A Telegram bot that answers questions about your own documents. It sits on top of
+[docqa](https://github.com/Asliddinvin/rag-doc-qa): documents are searched in a local
+Qdrant index, and Claude writes the answer from the passages it found, with the source
+files listed under each reply.
+
+Useful for a company handbook, school rules, a product manual or any folder of notes
+that people keep asking about.
+
+## How it works
+
+```
+Telegram user ──question──▶ bot ──▶ docqa: embed question ─▶ Qdrant search
+                                          │
+                     answer + sources ◀── Claude (or extractive fallback)
+```
+
+The bot keeps one docqa index open. Questions are answered in a worker thread, so a
+slow model call does not block other chats.
+
+## Quick start
+
+1. Create a bot with [@BotFather](https://t.me/BotFather) and copy its token.
+2. Install and index your documents:
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[embed,claude]"
+docqa ingest path/to/your/docs
+```
+
+3. Run the bot:
+
+```bash
+export TELEGRAM_BOT_TOKEN=123456:ABC...
+ant auth login        # or: export ANTHROPIC_API_KEY=...
+docqa-bot
+```
+
+Message the bot in Telegram and ask a question.
+
+### Without an API key or model download
+
+```bash
+pip install -e .
+docqa --embedder hashing ingest path/to/your/docs
+DOCQA_EMBEDDER=hashing DOCQA_LLM=none docqa-bot
+```
+
+The bot then replies with the most relevant passages instead of a written answer.
+
+## Settings
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `TELEGRAM_BOT_TOKEN` | required | Token from @BotFather |
+| `DOCQA_INDEX` | `.docqa` | Index folder created by `docqa ingest` |
+| `DOCQA_EMBEDDER` | `fastembed` | `fastembed` or `hashing`; must match the index |
+| `DOCQA_LLM` | `claude` | `claude` or `none` (extractive answers) |
+| `DOCQA_TOP_K` | `4` | Passages passed to the answerer |
+
+## Development
+
+```bash
+pip install -e ".[dev]"
+pytest
+ruff check . && ruff format --check .
+```
+
+The tests use docqa's offline hashing embedder, an in-memory Qdrant and fake Telegram
+updates, so they need no token, network or API key.
+
+## Project layout
+
+```
+src/docqa_bot/
+  config.py     settings from environment variables
+  service.py    question answering over a docqa index, no Telegram code
+  bot.py        Telegram handlers and application setup
+  __main__.py   entry point (docqa-bot)
+tests/          service, handler and config tests with sample documents
+```
+
+## License
+
+MIT
